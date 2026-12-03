@@ -48,6 +48,39 @@ describeIfGpp('C++ Compilation Tests', () => {
   // Basic program, variable, FB, and function compilation tests removed —
   // covered by st-validation behavioral tests.
 
+  it.each([false, true])(
+    'compiles forward-declared inline struct-array dependencies (externalInstancePaths=%s)',
+    (externalInstancePaths) => {
+      const source = `
+        TYPE
+          Outer : STRUCT
+            Groups : ARRAY [0..3] OF Group;
+          END_STRUCT;
+          Group : STRUCT
+            Items : ARRAY [0..1, 0..2] OF Item;
+          END_STRUCT;
+          Item : STRUCT
+            Value : INT;
+          END_STRUCT;
+        END_TYPE
+        PROGRAM Main
+          VAR Data : Outer; END_VAR
+        END_PROGRAM
+      `;
+      const result = compile(source, {
+        externalInstancePaths,
+        ...(externalInstancePaths ? { namespace: 'hmi' } : {}),
+      });
+      expect(result.errors).toEqual([]);
+      const cppResult = compileWithGpp(
+        result.headerCode,
+        result.cppCode,
+        `forward_struct_arrays_${externalInstancePaths}`,
+      );
+      expect(cppResult.success, cppResult.error).toBe(true);
+    },
+  );
+
   it('should compile a configuration with resource and task', () => {
     const source = `
       CONFIGURATION TestConfig

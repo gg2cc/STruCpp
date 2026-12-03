@@ -200,9 +200,7 @@ export class TypeRegistry {
     decl: VarDeclaration,
     deps: string[],
   ): void {
-    if (!deps.includes(decl.type.name)) {
-      deps.push(decl.type.name);
-    }
+    this.collectTypeRefDependencies(decl.type, deps);
   }
 
   private collectEnumDependencies(def: EnumDefinition, deps: string[]): void {
@@ -227,8 +225,9 @@ export class TypeRegistry {
   }
 
   private collectTypeRefDependencies(def: TypeReference, deps: string[]): void {
-    if (!deps.includes(def.name)) {
-      deps.push(def.name);
+    const name = def.elementTypeName ?? def.name;
+    if (!deps.includes(name)) {
+      deps.push(name);
     }
   }
 
